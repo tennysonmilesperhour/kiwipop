@@ -375,7 +375,7 @@ export default function ProductsPage() {
                 <img
                   src={formData.image_url}
                   alt="Product preview"
-                  className="mt-2 max-h-32 rounded"
+                  className="mt-2 max-h-32 rounded-sm"
                 />
               )}
             </div>
