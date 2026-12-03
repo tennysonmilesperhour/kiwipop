@@ -217,14 +217,14 @@ export default function AdminListPage() {
                   <td>
                     {c.marketing_opt_in ? (
                       <span
-                        className="px-2 py-1 text-xs font-bold rounded"
+                        className="px-2 py-1 text-xs font-bold rounded-sm"
                         style={{ background: 'rgba(168,255,60,0.15)' }}
                       >
                         yes
                       </span>
                     ) : (
                       <span
-                        className="px-2 py-1 text-xs rounded"
+                        className="px-2 py-1 text-xs rounded-sm"
                         style={{ background: 'rgba(200,200,200,0.15)' }}
                       >
                         no

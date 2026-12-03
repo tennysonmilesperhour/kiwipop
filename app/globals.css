@@ -1,6 +1,89 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss' source(none);
+
+/* Same scan roots as the v3 tailwind.config content list. */
+@source '../app';
+@source '../components';
+@source '../lib';
+
+/* Tailwind v3 gray palette, so text-gray-* utilities keep their exact v3
+   colors (v4 ships a different oklch gray). */
+@theme {
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+}
+
+/* inline so utilities reference the variables directly and opacity
+   modifiers keep working with the runtime values. */
+@theme inline {
+  --color-background: var(--color-surface, #ffffff);
+  --color-foreground: var(--color-text, #18181b);
+}
+
+/* Tailwind v4 compatibility: restore the v3 preflight defaults. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    border-color: #e5e7eb;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  /* v3 only made buttons transparent; text fields and selects kept the
+     browser default fill. */
+  input,
+  select,
+  textarea {
+    background-color: revert;
+  }
+  /* v3 left the browser's date/time padding and the file button look alone. */
+  ::-webkit-date-and-time-value {
+    min-height: revert;
+    text-align: revert;
+  }
+  ::-webkit-datetime-edit {
+    display: revert;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: revert;
+  }
+  ::-webkit-datetime-edit,
+  ::-webkit-datetime-edit-year-field,
+  ::-webkit-datetime-edit-month-field,
+  ::-webkit-datetime-edit-day-field,
+  ::-webkit-datetime-edit-hour-field,
+  ::-webkit-datetime-edit-minute-field,
+  ::-webkit-datetime-edit-second-field,
+  ::-webkit-datetime-edit-millisecond-field,
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: revert;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: revert;
+  }
+  ::file-selector-button {
+    border: revert;
+    padding: revert;
+    border-radius: revert;
+    background-color: revert;
+    color: revert;
+  }
+}
 
 /* =========================================================
    1. ATOMIC NEON DESIGN TOKENS
@@ -45,7 +128,10 @@
 /* =========================================================
    2. RESET & BASE
    ========================================================= */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* In @layer base so Tailwind utilities (mb-6, px-2, ...) still beat the reset. */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 html {
   scroll-behavior: smooth;
   /* iOS Safari (iPad) ignores `overflow-x: hidden` set only on <body>, which
@@ -84,8 +170,10 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-a { color: inherit; text-decoration: none; }
-button { font: inherit; }
+@layer base {
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; }
+}
 
 /* =========================================================
    3. UTILITY CLASSES

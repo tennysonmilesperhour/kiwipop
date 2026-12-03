@@ -658,7 +658,7 @@ export default function ManufacturingPage() {
                       <td className="font-mono text-sm">{batch.batch_number}</td>
                       <td className="text-sm">{productName(batch.product_id)}</td>
                       <td>
-                        <span className="px-2 py-1 text-xs font-bold rounded bg-light">
+                        <span className="px-2 py-1 text-xs font-bold rounded-sm bg-light">
                           {batch.status}
                         </span>
                       </td>

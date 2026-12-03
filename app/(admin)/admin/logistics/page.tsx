@@ -485,7 +485,7 @@ export default function LogisticsPage() {
                       <td className="capitalize">{shipment.carrier}</td>
                       <td className="text-sm">{shipment.tracking_number}</td>
                       <td>
-                        <span className="px-2 py-1 text-xs font-bold rounded bg-light">
+                        <span className="px-2 py-1 text-xs font-bold rounded-sm bg-light">
                           {shipment.delivered_at ? 'Delivered' : 'In transit'}
                         </span>
                       </td>

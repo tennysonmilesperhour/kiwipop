@@ -496,7 +496,7 @@ export default function AdminDashboard() {
                         </td>
                         <td>
                           <span
-                            className="px-2 py-1 text-xs font-bold rounded"
+                            className="px-2 py-1 text-xs font-bold rounded-sm"
                             style={{
                               color: statusColor,
                               background: `color-mix(in srgb, ${statusColor} 12%, transparent)`,
