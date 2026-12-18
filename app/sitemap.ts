@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { FLAVOR_PAGES, flavorPath } from '@/lib/flavor-pages';
 import { isRetiredSku } from '@/lib/retired';
 
 // Public, indexable pages only. Transactional surfaces (/cart, /auth/*,
-// /checkout/*) are intentionally omitted — robots.ts disallows them and
-// they don't help search.
+// /checkout/*) are left out: robots.ts disallows them and they don't help
+// search.
 const STATIC_PATHS = [
   '',
   '/about',
@@ -34,6 +35,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === '' ? 1 : 0.5,
   }));
 
+  // One page per flavor. Built from the flavor list in code, so these are
+  // listed even when the product fetch below is unavailable.
+  const flavorEntries: MetadataRoute.Sitemap = FLAVOR_PAGES.map(({ slug }) => ({
+    url: `${base}/flavors/${slug}`,
+    lastModified,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  }));
+
   // Fetch products via a lightweight, anon-keyed REST call so we don't pull
   // the full Supabase JS SDK into the sitemap build.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -55,17 +65,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (response.ok) {
         const rows: Array<{ id: string; sku: string | null; created_at: string }> =
           await response.json();
-        productEntries = rows.filter((row) => !isRetiredSku(row.sku)).map((row) => ({
-          url: `${base}/products/${row.id}`,
-          lastModified: new Date(row.created_at),
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        }));
+        productEntries = rows
+          // A flavor's single-pop product page is canonical to its
+          // flavor page, which is listed above.
+          .filter((row) => !isRetiredSku(row.sku) && !flavorPath(row.sku))
+          .map((row) => ({
+            url: `${base}/products/${row.id}`,
+            lastModified: new Date(row.created_at),
+            changeFrequency: 'weekly',
+            priority: 0.8,
+          }));
       }
     } catch {
-      /* sitemap is best-effort — never block the build */
+      /* sitemap is best-effort: never block the build */
     }
   }
 
-  return [...staticEntries, ...productEntries];
+  return [...staticEntries, ...flavorEntries, ...productEntries];
 }

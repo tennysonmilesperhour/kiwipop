@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/store';
 import { formatCentsToUSD } from '@/lib/format';
 import { FLAVOR_IMG, FUNCTIONALS, PACKS, ingredientsForFlavor } from '@/lib/flavors';
+import { flavorPath } from '@/lib/flavor-pages';
 import { FAQ_ITEMS, FAQ_LD } from '@/lib/faq';
 import { PRIDE_MODE } from '@/lib/pride';
 import type { LandingProducts } from '@/lib/landing-products';
@@ -802,7 +803,9 @@ export default function Landing({ products, fundraiser, preorderMode = false }: 
               !soldOut &&
               flavor.status === 'live' &&
               Boolean(flavor.product);
-            const href = flavor.product ? `/products/${flavor.product.id}` : '#shop';
+            const href =
+              flavorPath(flavor.sku) ??
+              (flavor.product ? `/products/${flavor.product.id}` : '#shop');
             const inStock = flavor.product?.in_stock ?? 0;
             const railState = soldOut
               ? 'sold out'
@@ -1302,7 +1305,10 @@ export default function Landing({ products, fundraiser, preorderMode = false }: 
           {products.flavors.map((flavor) => (
             <Link
               key={flavor.sku}
-              href={flavor.product ? `/products/${flavor.product.id}` : '#shop'}
+              href={
+                flavorPath(flavor.sku) ??
+                (flavor.product ? `/products/${flavor.product.id}` : '#shop')
+              }
             >
               {flavor.name}{' '}
               {flavor.product &&

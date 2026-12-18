@@ -1,17 +1,19 @@
+import { serializeJsonLd } from '@/lib/json-ld';
+
 /**
  * Shared JSON-LD wrapper. Renders a <script type="application/ld+json">
  * tag with the given data. Use one per page-level structured-data block
  * (Organization, WebSite, Product, FAQPage, BreadcrumbList, etc.).
  *
- * Server component by default — never include user-specific data here.
+ * Server component by default. Never include user-specific data here.
  */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      // The payload is server-controlled, JSON-stringified, and never
-      // user-derived, so dangerouslySetInnerHTML is the right tool here.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // serializeJsonLd escapes <, > and & so a product name or description
+      // from the database cannot close the script tag.
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
 }

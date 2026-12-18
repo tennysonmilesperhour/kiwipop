@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { FLAVORS_BY_SKU, FLAVOR_SKU_FOR, imageForProduct } from '@/lib/flavors';
 import { absoluteUrl, buildBreadcrumbLd, SHARE_IMAGE_PATH, SITE_URL } from '@/lib/seo';
+import { flavorPath } from '@/lib/flavor-pages';
 import { productPageTitle } from '@/lib/product-seo';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { getPreorderOnlyMode } from '@/lib/settings';
@@ -61,10 +62,14 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
   const image = imageForProduct(product.sku, product.image_url);
   const { metadataTitle, socialTitle } = productPageTitle(product.name);
 
+  // A flavor's single pop has its own page at /flavors/<slug>; point
+  // search engines there so the two URLs don't compete.
+  const canonical = flavorPath(product.sku) ?? `/products/${product.id}`;
+
   return {
     title: metadataTitle,
     description,
-    alternates: { canonical: `/products/${product.id}` },
+    alternates: { canonical },
     openGraph: {
       title: socialTitle,
       description,

@@ -194,7 +194,7 @@ export function warningsFor(market: Market): Warning[] {
 }
 
 export const FDA_NOTICE =
-  'these statements have not been evaluated by the food and drug administration. this product is not intended to diagnose, treat, cure, or prevent any disease. kiwi pop is a confection with functional ingredients — candy, not a drug, and not medical advice.';
+  'these statements have not been evaluated by the food and drug administration. this product is not intended to diagnose, treat, cure, or prevent any disease. kiwi pop is a confection with functional ingredients. it is candy. it is not a drug and not medical advice.';
 
 /**
  * Everything the label page needs for one flavor, assembled in one place.
