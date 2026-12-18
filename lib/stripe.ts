@@ -12,7 +12,7 @@ function build(): Stripe {
     );
   }
   return new Stripe(secretKey, {
-    apiVersion: '2025-02-24.acacia',
+    apiVersion: '2026-11-18.endive',
     typescript: true,
   });
 }
@@ -214,7 +214,7 @@ export async function createCheckoutSession(params: CreateCheckoutSessionParams)
 
   const sessionBase: Omit<Stripe.Checkout.SessionCreateParams, 'line_items'> = {
     mode: 'payment',
-    payment_method_types: ['card'],
+    allowed_payment_method_types: ['card'],
     success_url: params.successUrl,
     cancel_url: params.cancelUrl,
     customer_email: params.customerEmail,
