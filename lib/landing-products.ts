@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import {
   FLAVORS,
+  PACK_SKUS_BY_FLAVOR,
   PACKS,
   VARIETY_TIERS,
   type FlavorBrandInfo,
@@ -108,5 +109,44 @@ export async function loadLandingProducts(): Promise<LandingProducts> {
     variety,
     donation: bySku.get(FUNDRAISER_SKUS.donation) ?? null,
     varietyHalfOff: bySku.get(FUNDRAISER_SKUS.varietyHalfOff) ?? null,
+  };
+}
+
+export interface FlavorPackProducts {
+  1: ProductRow | null;
+  6: ProductRow | null;
+  20: ProductRow | null;
+}
+
+/**
+ * The single, 6-pack and 20-pack rows for one flavor, for /flavors/<slug>.
+ * Same columns and the same "null when not seeded" rule as
+ * loadLandingProducts.
+ */
+export async function loadFlavorPackProducts(flavorSku: string): Promise<FlavorPackProducts> {
+  const skus = PACK_SKUS_BY_FLAVOR[flavorSku] ?? { 1: flavorSku, 6: '', 20: '' };
+  let bySku = new Map<string, ProductRow>();
+
+  try {
+    const { data } = await supabaseAdmin
+      .from('products')
+      .select('id, sku, name, price_cents, preorder_only, preorder_deadline, in_stock, image_url, description')
+      .in('sku', [skus[1], skus[6], skus[20]].filter(Boolean));
+
+    if (data) {
+      bySku = new Map(
+        (data as ProductRow[])
+          .filter((row): row is ProductRow => Boolean(row.sku))
+          .map((row) => [row.sku, row]),
+      );
+    }
+  } catch {
+    // fall through to nulls; the page shows the flavor without a buy button
+  }
+
+  return {
+    1: bySku.get(skus[1]) ?? null,
+    6: bySku.get(skus[6]) ?? null,
+    20: bySku.get(skus[20]) ?? null,
   };
 }

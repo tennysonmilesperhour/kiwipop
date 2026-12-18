@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
 import Landing from '@/components/landing/Landing';
-import { imageForProduct } from '@/lib/flavors';
+import { flavorOffer, offerForProduct } from '@/lib/flavor-pages';
 import { loadFundraiserSnapshot } from '@/lib/fundraiser';
-import { loadLandingProducts, type ProductRow } from '@/lib/landing-products';
+import { loadLandingProducts } from '@/lib/landing-products';
 import { HOME_META_DESCRIPTION } from '@/lib/product-seo';
 import { buildProductItemListLd, type OfferProduct } from '@/lib/seo';
 import { getPreorderOnlyMode } from '@/lib/settings';
@@ -16,32 +16,6 @@ export const metadata: Metadata = {
 // fundraiser snapshot don't change every request; a 60s ISR cache cuts
 // TTFB / improves LCP without making the homepage feel stale.
 export const revalidate = 60;
-
-function offerForProduct(input: {
-  product: ProductRow | null;
-  name: string;
-  description: string;
-  sku: string;
-  fallbackPriceCents: number;
-  fallbackImageSku?: string;
-  preorderMode: boolean;
-}): OfferProduct {
-  const { product, preorderMode } = input;
-  const sku = product?.sku || input.sku;
-  return {
-    name: product?.name || input.name,
-    description: product?.description?.trim() || input.description,
-    sku,
-    image:
-      imageForProduct(sku, product?.image_url) ??
-      (input.fallbackImageSku ? imageForProduct(input.fallbackImageSku, null) : null),
-    priceCents: product?.price_cents ?? input.fallbackPriceCents,
-    path: product ? `/products/${product.id}` : '/#shop',
-    // Missing rows still describe a preorder: the shop sells ahead of stock.
-    preorder: preorderMode || product?.preorder_only === true || !product,
-    inStock: (product?.in_stock ?? 0) > 0,
-  };
-}
 
 export default async function HomePage() {
   const [products, fundraiser, preorderMode] = await Promise.all([
@@ -60,16 +34,7 @@ export default async function HomePage() {
   };
 
   for (const flavor of products.flavors) {
-    push(
-      offerForProduct({
-        product: flavor.product,
-        name: flavor.name,
-        description: flavor.description,
-        sku: flavor.sku,
-        fallbackPriceCents: 500,
-        preorderMode,
-      }),
-    );
+    push(flavorOffer(flavor, flavor.product, preorderMode));
   }
   for (const pack of products.packs) {
     if (pack.size === 1) continue;
