@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      payment_method_types: ['card'],
+      allowed_payment_method_types: ['card'],
       line_items: lineItems,
       success_url: `${origin}/checkout/success?merch=${item.slug}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/merch`,
