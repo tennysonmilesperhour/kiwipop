@@ -12,5 +12,8 @@ These files used to live in `supabase/migrations/` but have no row in production
 | `038_flavor_sources_taurine_reorder_cleanup.sql` | Overtaken. Production `039` already deletes `RM-GINKGO`; do not re-run this blindly. |
 | `030_coconut_oil_ingredient.sql` | Effects are live (`RM-COCONUT-OIL` exists). Moved here with the SQL unchanged aside from the archive note, so the integration cannot run it against production. |
 | `031_coconut_oil_bom.sql` | Effects are live (four bill-of-materials rows reference `RM-COCONUT-OIL`). Same treatment as 030. |
+| `20261010190200_tax_inclusive_price_ids.sql` | Duplicate. Production applied the same SQL as `20261010190918_tax_inclusive_price_ids`, now in `supabase/migrations/`. No old price ids remain. |
+| `20261012160000_soften_product_description_claims.sql` | Effects are live: all 13 product descriptions match this file exactly. Never recorded in production history, so kept here instead of being run again. |
+| `20261024201843_restrict_profile_update_columns.sql` | Duplicate. Production applied the same SQL as `20261024201833_restrict_profile_update_columns`, now in `supabase/migrations/`. |
 
 Do not move these back into `supabase/migrations/` unless each version is marked applied in production without executing the file.
