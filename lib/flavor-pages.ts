@@ -6,10 +6,17 @@
  * The Product + Offer facts for a flavor are built here once and used by
  * both the homepage ItemList and the flavor page, so the two cannot drift.
  */
-import { FLAVORS, FLAVORS_BY_SKU, imageForProduct, type FlavorBrandInfo } from './flavors';
+import {
+  FLAVORS,
+  FLAVORS_BY_SKU,
+  FLAVOR_SKU_FOR,
+  imageForProduct,
+  type FlavorBrandInfo,
+} from './flavors';
 import { FLAVOR_SKU_BY_SLUG, FLAVOR_SLUG_BY_SKU } from './labels';
 import type { OfferProduct } from './seo';
 import { isRetiredSku } from './retired';
+import { SHARE_IMAGE_PATH } from './seo';
 
 /** Price used in structured data when a flavor has no product row yet. */
 export const FALLBACK_SINGLE_PRICE_CENTS = 500;
@@ -42,6 +49,29 @@ export function flavorForSlug(slug: string): FlavorBrandInfo | null {
  */
 export function flavorShareImagePath(sku: string): string {
   return `/og/flavors/${sku.toLowerCase()}.png`;
+}
+
+/**
+ * Share image for any product page. A flavor's single pop and its packs
+ * (6-pack, party pack) use that flavor's 1200x630 card. Products with no
+ * single flavor (variety packs, merch, donations) use the brand card.
+ * Both are 1200x630, so width and height are fixed.
+ */
+export function productShareImage(
+  sku: string | null | undefined,
+  productName: string,
+): { url: string; width: number; height: number; alt: string } {
+  const flavorSku = sku ? (FLAVOR_SKU_FOR[sku] ?? sku) : null;
+  const flavor = flavorSku ? FLAVORS_BY_SKU[flavorSku] : undefined;
+  if (flavor && flavorPath(flavor.sku)) {
+    return {
+      url: flavorShareImagePath(flavor.sku),
+      width: 1200,
+      height: 630,
+      alt: `${productName}, ${flavor.flavor}`,
+    };
+  }
+  return { url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: `${productName}, kiwi pop` };
 }
 
 /** The product row fields an offer needs. Matches landing-products ProductRow. */
