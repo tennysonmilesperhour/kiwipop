@@ -50,12 +50,12 @@ async function loadProduct(id: string): Promise<ProductRow | null> {
  */
 async function resolveProduct(
   segment: string,
-): Promise<{ product: ProductRow | null; slug: string | null }> {
+): Promise<{ id: string | null; product: ProductRow | null; slug: string | null }> {
   const index = await loadProductSlugIndex();
   const id = isProductUuid(segment) ? segment : index.idBySlug.get(segment);
-  if (!id) return { product: null, slug: null };
+  if (!id) return { id: null, product: null, slug: null };
   const product = await loadProduct(id);
-  return { product, slug: product ? (index.slugById.get(product.id) ?? null) : null };
+  return { id, product, slug: product ? (index.slugById.get(product.id) ?? null) : null };
 }
 
 export async function generateMetadata(props: ProductPageProps): Promise<Metadata> {
@@ -105,7 +105,7 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
 
 export default async function ProductPage(props: ProductPageProps) {
   const params = await props.params;
-  const [{ product, slug }, preorderMode] = await Promise.all([
+  const [{ id: resolvedId, product, slug }, preorderMode] = await Promise.all([
     resolveProduct(params.slug),
     getPreorderOnlyMode(),
   ]);
@@ -165,7 +165,7 @@ export default async function ProductPage(props: ProductPageProps) {
       {productLd ? <JsonLd data={productLd} /> : null}
       {breadcrumbLd ? <JsonLd data={breadcrumbLd} /> : null}
       <ProductClient
-        params={{ id: product?.id ?? params.slug }}
+        params={{ id: product?.id ?? resolvedId ?? params.slug }}
         preorderMode={preorderMode}
         initialProduct={product}
       />
