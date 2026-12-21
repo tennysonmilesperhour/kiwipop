@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { FLAVORS_BY_SKU, FLAVOR_SKU_FOR, imageForProduct } from '@/lib/flavors';
-import { absoluteUrl, buildBreadcrumbLd, SHARE_IMAGE_PATH, SITE_URL } from '@/lib/seo';
-import { flavorPath } from '@/lib/flavor-pages';
+import { absoluteUrl, buildBreadcrumbLd, SITE_URL } from '@/lib/seo';
+import { flavorPath, productShareImage } from '@/lib/flavor-pages';
 import { productPageTitle } from '@/lib/product-seo';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { getPreorderOnlyMode } from '@/lib/settings';
@@ -59,7 +59,7 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
     product.description?.trim() ||
     flavor?.description ||
     'lollipop shaped party supplements, kiwi pop.';
-  const image = imageForProduct(product.sku, product.image_url);
+  const share = productShareImage(product.sku, product.name);
   const { metadataTitle, socialTitle } = productPageTitle(product.name);
 
   // A flavor's single pop has its own page at /flavors/<slug>; point
@@ -75,17 +75,13 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
       description,
       url: `/products/${product.id}`,
       type: 'website',
-      images: [
-        image
-          ? { url: image, width: 1200, height: 1200, alt: product.name }
-          : { url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: product.name },
-      ],
+      images: [share],
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description,
-      images: [image ?? SHARE_IMAGE_PATH],
+      images: [{ url: share.url, alt: share.alt }],
     },
   };
 }
