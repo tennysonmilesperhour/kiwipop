@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
+import { loadProductSlugIndex } from './product-slug-index';
 import {
   FLAVORS,
   PACK_SKUS_BY_FLAVOR,
@@ -12,6 +13,8 @@ import {
 
 export interface ProductRow {
   id: string;
+  /** Readable URL segment: /products/<slug>. Null when the slug index could not load. */
+  slug: string | null;
   sku: string;
   name: string;
   price_cents: number;
@@ -20,6 +23,14 @@ export interface ProductRow {
   in_stock: number;
   image_url: string | null;
   description: string | null;
+}
+
+type RowWithoutSlug = Omit<ProductRow, 'slug'>;
+
+/** Adds each row's public URL slug. */
+async function withSlugs(rows: RowWithoutSlug[]): Promise<ProductRow[]> {
+  const { slugById } = await loadProductSlugIndex();
+  return rows.map((row) => ({ ...row, slug: slugById.get(row.id) ?? null }));
 }
 
 export interface LandingFlavor extends FlavorBrandInfo {
@@ -78,10 +89,9 @@ export async function loadLandingProducts(): Promise<LandingProducts> {
       .in('sku', ALL_SKUS);
 
     if (data) {
+      const rows = await withSlugs(data as RowWithoutSlug[]);
       bySku = new Map(
-        (data as ProductRow[])
-          .filter((row): row is ProductRow => Boolean(row.sku))
-          .map((row) => [row.sku, row]),
+        rows.filter((row) => Boolean(row.sku)).map((row) => [row.sku, row]),
       );
     }
   } catch {
@@ -134,10 +144,9 @@ export async function loadFlavorPackProducts(flavorSku: string): Promise<FlavorP
       .in('sku', [skus[1], skus[6], skus[20]].filter(Boolean));
 
     if (data) {
+      const rows = await withSlugs(data as RowWithoutSlug[]);
       bySku = new Map(
-        (data as ProductRow[])
-          .filter((row): row is ProductRow => Boolean(row.sku))
-          .map((row) => [row.sku, row]),
+        rows.filter((row) => Boolean(row.sku)).map((row) => [row.sku, row]),
       );
     }
   } catch {

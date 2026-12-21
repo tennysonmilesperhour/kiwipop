@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { FLAVORS_BY_SKU, FLAVOR_SKU_FOR, imageForProduct } from '@/lib/flavors';
 import { absoluteUrl, buildBreadcrumbLd, SITE_URL } from '@/lib/seo';
 import { flavorPath, productShareImage } from '@/lib/flavor-pages';
 import { productPageTitle } from '@/lib/product-seo';
+import { loadProductSlugIndex } from '@/lib/product-slug-index';
+import { isProductUuid, productPath } from '@/lib/product-slugs';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { getPreorderOnlyMode } from '@/lib/settings';
 import { isRetiredSku } from '@/lib/retired';
 import ProductClient from './ProductClient';
 
 interface ProductPageProps {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }
 
 interface ProductRow {
@@ -41,9 +43,24 @@ async function loadProduct(id: string): Promise<ProductRow | null> {
   }
 }
 
+/**
+ * The product a URL segment names. A segment is a slug, or a legacy uuid
+ * from before slugs; both resolve to the same row. `slug` is the product's
+ * canonical slug, whatever the segment was.
+ */
+async function resolveProduct(
+  segment: string,
+): Promise<{ product: ProductRow | null; slug: string | null }> {
+  const index = await loadProductSlugIndex();
+  const id = isProductUuid(segment) ? segment : index.idBySlug.get(segment);
+  if (!id) return { product: null, slug: null };
+  const product = await loadProduct(id);
+  return { product, slug: product ? (index.slugById.get(product.id) ?? null) : null };
+}
+
 export async function generateMetadata(props: ProductPageProps): Promise<Metadata> {
   const params = await props.params;
-  const product = await loadProduct(params.id);
+  const { product, slug } = await resolveProduct(params.slug);
   if (product && isRetiredSku(product.sku)) notFound();
   if (!product) {
     return {
@@ -64,7 +81,7 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
 
   // A flavor's single pop has its own page at /flavors/<slug>; point
   // search engines there so the two URLs don't compete.
-  const canonical = flavorPath(product.sku) ?? `/products/${product.id}`;
+  const canonical = flavorPath(product.sku) ?? productPath(slug ?? product.id);
 
   return {
     title: metadataTitle,
@@ -73,7 +90,7 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
     openGraph: {
       title: socialTitle,
       description,
-      url: `/products/${product.id}`,
+      url: productPath(slug ?? product.id),
       type: 'website',
       images: [share],
     },
@@ -88,12 +105,17 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
 
 export default async function ProductPage(props: ProductPageProps) {
   const params = await props.params;
-  const [product, preorderMode] = await Promise.all([
-    loadProduct(params.id),
+  const [{ product, slug }, preorderMode] = await Promise.all([
+    resolveProduct(params.slug),
     getPreorderOnlyMode(),
   ]);
 
   if (product && isRetiredSku(product.sku)) notFound();
+
+  // Old /products/<uuid> links. The proxy answers these with a 308 first;
+  // this covers the case where it could not reach the database.
+  if (product && slug && params.slug !== slug) permanentRedirect(productPath(slug));
+  const path = productPath(slug ?? product?.id ?? params.slug);
 
   // Build Product JSON-LD with whatever data we have. If the row is
   // missing, fall through and let the client component render the
@@ -125,7 +147,7 @@ export default async function ProductPage(props: ProductPageProps) {
       brand: { '@type': 'Brand', name: 'Kiwi Pop' },
       offers: {
         '@type': 'Offer',
-        url: `${SITE_URL}/products/${product.id}`,
+        url: `${SITE_URL}${path}`,
         priceCurrency: 'USD',
         price: priceUsd,
         availability,
@@ -134,7 +156,7 @@ export default async function ProductPage(props: ProductPageProps) {
     };
 
     breadcrumbLd = buildBreadcrumbLd([
-      { name: product.name, url: `/products/${product.id}` },
+      { name: product.name, url: path },
     ]);
   }
 
@@ -143,7 +165,7 @@ export default async function ProductPage(props: ProductPageProps) {
       {productLd ? <JsonLd data={productLd} /> : null}
       {breadcrumbLd ? <JsonLd data={breadcrumbLd} /> : null}
       <ProductClient
-        params={params}
+        params={{ id: product?.id ?? params.slug }}
         preorderMode={preorderMode}
         initialProduct={product}
       />
