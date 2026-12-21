@@ -77,6 +77,7 @@ export function productShareImage(
 /** The product row fields an offer needs. Matches landing-products ProductRow. */
 export interface OfferSourceRow {
   id: string;
+  slug?: string | null;
   sku: string;
   name: string;
   price_cents: number;
@@ -111,7 +112,7 @@ export function offerForProduct(input: {
       imageForProduct(sku, product?.image_url) ??
       (input.fallbackImageSku ? imageForProduct(input.fallbackImageSku, null) : null),
     priceCents: product?.price_cents ?? input.fallbackPriceCents,
-    path: input.path ?? (product ? `/products/${product.id}` : '/#shop'),
+    path: input.path ?? (product ? `/products/${product.slug ?? product.id}` : '/#shop'),
     preorder: preorderMode || product?.preorder_only === true || !product,
     inStock: (product?.in_stock ?? 0) > 0,
   };

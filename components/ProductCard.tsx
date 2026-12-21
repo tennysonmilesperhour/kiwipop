@@ -5,6 +5,8 @@ import { FLAVORS_BY_SKU } from '@/lib/flavors';
 
 interface ProductCardProps {
   id: string;
+  /** Readable URL segment; the link falls back to the id when absent. */
+  slug?: string | null;
   sku?: string | null;
   name: string;
   price: number;
@@ -15,6 +17,7 @@ interface ProductCardProps {
 
 export function ProductCard({
   id,
+  slug,
   sku,
   name,
   price,
@@ -27,7 +30,7 @@ export function ProductCard({
 
   return (
     <Link
-      href={`/products/${id}`}
+      href={`/products/${slug ?? id}`}
       className="flavor-card"
       style={{ '--c': accent } as React.CSSProperties}
     >

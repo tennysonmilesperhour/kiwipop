@@ -805,7 +805,7 @@ export default function Landing({ products, fundraiser, preorderMode = false }: 
               Boolean(flavor.product);
             const href =
               flavorPath(flavor.sku) ??
-              (flavor.product ? `/products/${flavor.product.id}` : '#shop');
+              (flavor.product ? `/products/${flavor.product.slug ?? flavor.product.id}` : '#shop');
             const inStock = flavor.product?.in_stock ?? 0;
             const railState = soldOut
               ? 'sold out'
@@ -1307,7 +1307,7 @@ export default function Landing({ products, fundraiser, preorderMode = false }: 
               key={flavor.sku}
               href={
                 flavorPath(flavor.sku) ??
-                (flavor.product ? `/products/${flavor.product.id}` : '#shop')
+                (flavor.product ? `/products/${flavor.product.slug ?? flavor.product.id}` : '#shop')
               }
             >
               {flavor.name}{' '}
